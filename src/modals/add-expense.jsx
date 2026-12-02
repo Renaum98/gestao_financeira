@@ -95,6 +95,8 @@ export function AddExpenseModal({ ctx, params }) {
   const [diaVenc, setDiaVenc] = React.useState(_hoje.getDate());
   const [fimMes, setFimMes] = React.useState(_fimDefault.getMonth() + 1);
   const [fimAno, setFimAno] = React.useState(_fimDefault.getFullYear());
+  // Sem fim: a conta segue mês a mês até ser cancelada (aluguel, assinatura).
+  const [semFim, setSemFim] = React.useState(false);
   // % de reajuste por parcela do financiamento (string digitada, ex.: "1,5").
   const [reajuste, setReajuste] = React.useState("");
 
@@ -228,7 +230,8 @@ export function AddExpenseModal({ ctx, params }) {
       ehRecorrente: vaiCriarRec,
       // Dia de vencimento e mês/ano final (yyyy-mm) — só usados se recorrente.
       recDia: vaiCriarRec ? diaVenc : null,
-      recFim: vaiCriarRec ? `${fimAno}-${String(fimMes).padStart(2, "0")}` : null,
+      // null = sem fim: o app pré-lança 12 meses e o gerador segue mês a mês.
+      recFim: vaiCriarRec && !semFim ? `${fimAno}-${String(fimMes).padStart(2, "0")}` : null,
       // Reajuste composto por parcela (decimal) — só financiamento recorrente.
       recCresc: vaiCriarRec && ehFinanciamento && reajustePct > 0
         ? reajustePct / 100
@@ -583,22 +586,28 @@ export function AddExpenseModal({ ctx, params }) {
                 </Linha>
               )}
 
+              <Linha icone="history" rotulo={t("Sem data de fim")} divisoria as="label">
+                <Toggle ativo={semFim} onChange={setSemFim} />
+              </Linha>
+
               {/* Até mês/ano — dois selects, então a linha não é label (o toque
                   não saberia em qual cair). */}
-              <Linha icone="history" rotulo={t("Até")} divisoria>
-                <SelectLinha
-                  value={fimMes}
-                  onChange={setFimMes}
-                  ariaLabel={t("Mês")}
-                  options={MESES.map((nome, idx) => ({ value: idx + 1, label: t(nome) }))}
-                />
-                <SelectLinha
-                  value={fimAno}
-                  onChange={setFimAno}
-                  ariaLabel={t("Ano")}
-                  options={Array.from({ length: 11 }, (_, i) => _hoje.getFullYear() + i).map((a) => ({ value: a, label: a }))}
-                />
-              </Linha>
+              <Expansivel aberto={!semFim}>
+                <Linha icone="history" rotulo={t("Até")} divisoria>
+                  <SelectLinha
+                    value={fimMes}
+                    onChange={setFimMes}
+                    ariaLabel={t("Mês")}
+                    options={MESES.map((nome, idx) => ({ value: idx + 1, label: t(nome) }))}
+                  />
+                  <SelectLinha
+                    value={fimAno}
+                    onChange={setFimAno}
+                    ariaLabel={t("Ano")}
+                    options={Array.from({ length: 11 }, (_, i) => _hoje.getFullYear() + i).map((a) => ({ value: a, label: a }))}
+                  />
+                </Linha>
+              </Expansivel>
             </Expansivel>
           )}
         </ListaAgrupada>
