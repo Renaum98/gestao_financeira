@@ -322,8 +322,7 @@ function EditarRecorrenteModal({ rec, cartoes = [], onFechar, onSalvar }) {
   const [dia, setDia] = React.useState(rec.dia || 1);
 
   // Até quando. O fim não pode cair antes do mês atual (o passado não se
-  // edita) nem antes do início. Recorrência antiga sem fim pode ganhar um;
-  // as criadas hoje já nascem com fim.
+  // edita) nem antes do início. Com fim pode virar sem fim, e vice-versa.
   const minFim = rec.inicio && rec.inicio > mesCorrente() ? rec.inicio : mesCorrente();
   const fimInicial = rec.fim || minFim;
   const [semFim, setSemFim] = React.useState(!rec.fim);
@@ -430,13 +429,11 @@ function EditarRecorrenteModal({ rec, cartoes = [], onFechar, onSalvar }) {
           </Linha>
         )}
 
-        {/* Sem fim só aparece pra quem já era sem fim: a criação sempre pede
-            um "até", e aqui ele só ganha a chance de ter um. */}
-        {!rec.fim && (
-          <Linha icone="history" rotulo={t("Sem data de fim")} divisoria>
-            <Toggle ativo={semFim} onChange={setSemFim} />
-          </Linha>
-        )}
+        {/* A criação sempre pede um "até"; aqui dá pra tirar o fim (a conta
+            segue mês a mês) ou dar um fim a uma antiga sem fim. */}
+        <Linha icone="history" rotulo={t("Sem data de fim")} divisoria>
+          <Toggle ativo={semFim} onChange={setSemFim} />
+        </Linha>
         {!semFim && (
           // Dois selects: a linha não é label (o toque não saberia em qual cair).
           <Linha icone="history" rotulo={t("Até")} divisoria>
